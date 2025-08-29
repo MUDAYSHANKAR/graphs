@@ -1,0 +1,75 @@
+import sys
+from io import StringIO
+
+def solve():
+    # Use StringIO to simulate stdin for testing in Colab
+    # Replace this string with your actual test cases
+    test_input = """
+5 5
+add 1 2 10
+query 1 2
+add 2 3 5
+query 1 3
+query 4 5
+    """
+    sys.stdin = StringIO(test_input.strip())
+
+    n, q = map(int, sys.stdin.readline().split())
+
+    parent = list(range(n + 1))
+    size = [1] * (n + 1)
+    
+    # This part of your original code needs a more sophisticated data structure
+    # for dynamic bridges and path minimums (e.g., Link-Cut Tree).
+    # For now, I'm providing a basic DSU structure to avoid the error and show how input works.
+    # The `get_min_path_edge` function will still need proper implementation
+    # for the dynamic bridge and path min logic.
+
+    def find(i):
+        if parent[i] == i:
+            return i
+        parent[i] = find(parent[i])
+        return parent[i]
+
+    def union(i, j):
+        root_i = find(i)
+        root_j = find(j)
+        if root_i != root_j:
+            if size[root_i] < size[root_j]:
+                root_i, root_j = root_j, root_i
+            parent[root_j] = root_i
+            size[root_i] += size[root_j]
+            return True
+        return False
+
+    # This function is currently a placeholder.
+    # Implementing the "min edge-weight on path u-v" with dynamic adds/removes
+    # requires advanced data structures like Link-Cut Trees or Euler Tour Trees with segment trees,
+    # which is significantly more complex than a basic DSU.
+    def get_min_path_edge(u, v):
+        # Placeholder logic: if connected, return a dummy min_weight
+        # In a real implementation, this would involve traversing the LCT/ETT
+        # and querying the segment tree for min edge weight on path.
+        if find(u) == find(v):
+            return "PlaceholderMinWeight" # Replace with actual min weight
+        return float('inf')
+
+
+    for _ in range(q):
+        op = sys.stdin.readline().split()
+        if op[0] == 'add':
+            u, v, w = int(op[1]), int(op[2]), int(op[3])
+            union(u, v) # weight not directly used in this basic DSU union
+        elif op[0] == 'remove':
+            u, v, w = int(op[1]), int(op[2]), int(op[3])
+            # Removing an edge in a DSU is not trivial and would require
+            # a more advanced structure or careful state management for rollback.
+            pass
+        elif op[0] == 'query':
+            u, v = int(op[1]), int(op[2])
+            if find(u) != find(v):
+                sys.stdout.write("-1\n")
+            else:
+                sys.stdout.write(f"{get_min_path_edge(u, v)}\n")
+
+solve()
